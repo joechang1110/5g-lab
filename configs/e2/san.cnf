@@ -1,0 +1,5 @@
+[req]
+distinguished_name=req
+[v3]
+subjectAltName=DNS:ric-e2dtls,IP:172.28.1.17,IP:127.0.0.1
+extendedKeyUsage=serverAuth

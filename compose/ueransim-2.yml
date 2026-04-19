@@ -1,0 +1,34 @@
+services:
+  gnb2:
+    image: gradiant/ueransim:3.2.6
+    container_name: ueransim-gnb2
+    entrypoint: ["nr-gnb"]
+    command: ["-c", "/ueransim/config/gnb2.yaml"]
+    cap_add: [NET_ADMIN]
+    networks:
+      oran-net:
+        ipv4_address: 172.28.0.32
+    volumes:
+      - ../configs/ueransim/gnb2.yaml:/ueransim/config/gnb2.yaml:ro
+    restart: unless-stopped
+
+  ue2:
+    image: gradiant/ueransim:3.2.6
+    container_name: ueransim-ue2
+    entrypoint: ["nr-ue"]
+    command: ["-c", "/ueransim/config/ue2.yaml"]
+    cap_add: [NET_ADMIN]
+    devices:
+      - /dev/net/tun
+    networks:
+      oran-net:
+        ipv4_address: 172.28.0.33
+    volumes:
+      - ../configs/ueransim/ue2.yaml:/ueransim/config/ue2.yaml:ro
+    depends_on: [gnb2]
+    restart: unless-stopped
+
+networks:
+  oran-net:
+    name: oran-net
+    external: true

@@ -1,0 +1,23 @@
+# Wireshark preferences — O-RAN / 5G lab
+# Force HTTP/2 dissector on SBI port 7777 (Open5GS default).
+http2.tcp.port: 7777
+# Attempt to dissect the plaintext NAS inside security-protected headers (needed to read
+# Security Mode Complete from UERANSIM when AMF chose NEA0 — UERANSIM still marks the outer
+# header as "ciphered with new security context").
+nas-5gs.null_decipher: TRUE
+# Keep NGAP auto-decode on SCTP 38412 (default) — declare explicitly.
+ngap.sctp.port: 38412
+# E2AP default ports
+e2ap.sctp.port: 36421,36422
+# F1AP / E1AP
+f1ap.sctp.port: 38472
+e1ap.sctp.port: 38462
+# Better columns for 5G troubleshooting
+gui.column.format:
+	"No.", "%m",
+	"Time", "%t",
+	"Source", "%s",
+	"Destination", "%d",
+	"Protocol", "%p",
+	"Length", "%L",
+	"Info", "%i"

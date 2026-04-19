@@ -1,0 +1,29 @@
+services:
+  smo:
+    image: python:3.11-alpine
+    container_name: smo
+    working_dir: /config
+    command: ["python", "-m", "http.server", "8080"]
+    networks:
+      oran-net:
+        ipv4_address: 172.28.3.10
+    volumes:
+      - ../configs/smo/smo.json:/config/index.json:ro
+    restart: unless-stopped
+
+  smo-netconf:
+    image: sysrepo/sysrepo-netopeer2:latest
+    container_name: smo-netconf
+    networks:
+      oran-net:
+        ipv4_address: 172.28.3.11
+    volumes:
+      - ../configs/smo/netconf-init.sh:/init.sh:ro
+      - ../configs/smo/nacm.xml:/nacm.xml:ro
+    command: ["sh", "-c", "/init.sh && exec /usr/bin/supervisord -c /etc/supervisord.conf"]
+    restart: unless-stopped
+
+networks:
+  oran-net:
+    name: oran-net
+    external: true

@@ -1,0 +1,11 @@
+logger:
+  level: info
+sgwu:
+  pfcp:
+    server:
+      - address: 0.0.0.0
+        advertise: sgwu
+  gtpu:
+    server:
+      - address: 0.0.0.0
+        advertise: sgwu

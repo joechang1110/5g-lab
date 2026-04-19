@@ -1,0 +1,7 @@
+{
+  "component": "Information Coordinator Service",
+  "oran_sc_image": "nexus3.o-ran-sc.org:10002/o-ran-sc/nonrtric-plt-informationcoordinatorservice:stable",
+  "listen_port": 8083,
+  "role": "manages information producers/consumers (R1 data exposure)",
+  "log_level": "info"
+}

@@ -1,0 +1,7 @@
+{
+  "component": "rApp / Non-RT RIC Framework",
+  "oran_sc_image": "nexus3.o-ran-sc.org:10002/o-ran-sc/nonrtric-plt-rappcatalogue:stable",
+  "listen_port": 8680,
+  "role": "catalogue of rApps and non-RT logic for O1/A1 automation",
+  "log_level": "info"
+}

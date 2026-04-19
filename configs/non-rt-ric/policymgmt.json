@@ -1,0 +1,8 @@
+{
+  "component": "Policy Management Service",
+  "oran_sc_image": "nexus3.o-ran-sc.org:10002/o-ran-sc/nonrtric-plt-policymanagementservice:stable",
+  "listen_port": 8081,
+  "a1_target": "ric-a1mediator:10000",
+  "role": "creates and distributes A1 policies to Near-RT RICs",
+  "log_level": "info"
+}

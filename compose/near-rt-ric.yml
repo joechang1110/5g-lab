@@ -1,0 +1,103 @@
+x-placeholder: &placeholder
+  image: python:3.11-alpine
+  working_dir: /config
+  command: ["python", "-m", "http.server", "8080"]
+  restart: unless-stopped
+
+services:
+  dbaas:
+    image: redis:7-alpine
+    container_name: ric-dbaas
+    networks:
+      oran-net:
+        ipv4_address: 172.28.1.10
+    restart: unless-stopped
+
+  e2mgr:
+    <<: *placeholder
+    container_name: ric-e2mgr
+    networks:
+      oran-net:
+        ipv4_address: 172.28.1.11
+    volumes:
+      - ../configs/near-rt-ric/e2mgr.json:/config/index.json:ro
+    depends_on: [dbaas]
+
+  e2term:
+    <<: *placeholder
+    container_name: ric-e2term
+    networks:
+      oran-net:
+        ipv4_address: 172.28.1.12
+    volumes:
+      - ../configs/near-rt-ric/e2term.json:/config/index.json:ro
+    depends_on: [dbaas]
+
+  submgr:
+    <<: *placeholder
+    container_name: ric-submgr
+    networks:
+      oran-net:
+        ipv4_address: 172.28.1.13
+    volumes:
+      - ../configs/near-rt-ric/submgr.json:/config/index.json:ro
+    depends_on: [dbaas]
+
+  rtmgr:
+    <<: *placeholder
+    container_name: ric-rtmgr
+    networks:
+      oran-net:
+        ipv4_address: 172.28.1.14
+    volumes:
+      - ../configs/near-rt-ric/rtmgr.json:/config/index.json:ro
+
+  a1mediator:
+    <<: *placeholder
+    container_name: ric-a1mediator
+    networks:
+      oran-net:
+        ipv4_address: 172.28.1.15
+    volumes:
+      - ../configs/near-rt-ric/a1mediator.json:/config/index.json:ro
+    depends_on: [dbaas]
+
+  a1policy:
+    image: python:3.11-alpine
+    container_name: ric-a1policy
+    working_dir: /app
+    command: ["python", "-u", "/app/a1_server.py"]
+    networks:
+      oran-net:
+        ipv4_address: 172.28.1.16
+    volumes:
+      - ../configs/a1/a1_server.py:/app/a1_server.py:ro
+      - ../configs/a1/ca.crt:/certs/ca.crt:ro
+      - ../configs/a1/server.crt:/certs/server.crt:ro
+      - ../configs/a1/server.key:/certs/server.key:ro
+      - ../configs/a1/token-secret:/certs/token-secret:ro
+    restart: unless-stopped
+
+  # E2 DTLS listener (lab stand-in for SCTP+DTLS) for TS 104 105 E2.x tests.
+  # socat terminates DTLS over UDP; production E2AP would use SCTP+DTLS or
+  # SCTP+IPsec — see tests/t_ts104105_e2_*.py for scope notes.
+  e2dtls:
+    image: alpine/socat:latest
+    container_name: ric-e2dtls
+    networks:
+      oran-net:
+        ipv4_address: 172.28.1.17
+    volumes:
+      - ../configs/e2/server.pem:/certs/server.pem:ro
+      - ../configs/e2/ca.crt:/certs/ca.crt:ro
+    command:
+      - "-d"
+      - "-d"
+      - "OPENSSL-DTLS-LISTEN:36421,reuseaddr,cert=/certs/server.pem,cafile=/certs/ca.crt,verify=0,fork"
+      - "SYSTEM:'echo E2AP-HEARTBEAT-OK'"
+    restart: unless-stopped
+
+networks:
+  oran-net:
+    name: oran-net
+    external: true

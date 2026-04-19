@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>O-RAN / 5G Lab Control</title>
+  <link rel="stylesheet" href="/ui/styles.css?v=8" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/xterm@5.3.0/css/xterm.css" />
+  <script src="https://cdn.jsdelivr.net/npm/xterm@5.3.0/lib/xterm.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xterm-addon-fit@0.8.0/lib/xterm-addon-fit.js"></script>
+</head>
+<body>
+  <header>
+    <div class="brand">O-RAN / 5G Lab</div>
+    <nav id="tabs">
+      <button class="tab active" data-tab="topology">拓撲</button>
+      <button class="tab" data-tab="envdut">測試環境</button>
+      <button class="tab" data-tab="mode">實體 gNB 替換</button>
+      <button class="tab" data-tab="lifecycle">容器管理</button>
+      <button class="tab" data-tab="captures">封包擷取</button>
+      <button class="tab" data-tab="compliance">合規測試</button>
+    </nav>
+    <div id="api-status" class="chip">API: ?</div>
+  </header>
+
+  <main>
+    <section id="view-topology" class="view active">
+      <div class="layout">
+        <div class="canvas-wrap">
+          <div class="row" style="margin-bottom:8px;">
+            <span id="topo-env-label" class="chip" style="background:#1e293b;color:#94a3b8;">環境: 5G</span>
+            <span class="meta">(切到「測試環境」分頁變更)</span>
+          </div>
+          <svg id="topology" viewBox="0 0 960 620" preserveAspectRatio="xMidYMid meet"></svg>
+          <div class="legend">
+            <span><i class="dot nrtric"></i>Near-RT RIC</span>
+            <span><i class="dot core"></i>5G Core</span>
+            <span><i class="dot smo"></i>Non-RT RIC / SMO</span>
+            <span><i class="dot ran"></i>O-RAN (CU/DU/RU)</span>
+            <span><i class="dot ue"></i>UE</span>
+            <span><i class="dot cloud"></i>O-Cloud</span>
+          </div>
+        </div>
+        <aside id="side-panel">
+          <div class="empty">點選左側拓撲中的元件以檢視與編輯設定。</div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="view-envdut" class="view">
+      <div class="card" style="max-width:1200px;">
+        <h2>測試環境 / DUT 選擇</h2>
+        <p>選定環境 (4G/5G) 與 DUT 類型 (smallcell / UE),合規測試分頁會依此過濾。每個裝置可獨立切換 <b>模擬 ↔ 實體</b>,切實體時對應容器會被停止。</p>
+        <div class="envdut-top">
+          <div class="env-pick">
+            <h3>環境</h3>
+            <label><input type="radio" name="env" value="5g"> 5G (NR / SBA)</label>
+            <label><input type="radio" name="env" value="4g"> 4G (LTE / EPC)</label>
+            <div class="row" style="margin-top:8px;">
+              <button id="env-up" class="secondary">啟動此環境</button>
+              <button id="env-down" class="secondary">停止此環境</button>
+            </div>
+            <pre id="env-out" class="meta"></pre>
+          </div>
+          <div class="dut-pick">
+            <h3>DUT 類型</h3>
+            <label><input type="radio" name="dut" value="smallcell"> smallcell (gNB / eNB)</label>
+            <label><input type="radio" name="dut" value="ue"> UE</label>
+          </div>
+        </div>
+        <h3 style="margin-top:18px;">裝置清單</h3>
+        <div id="device-cards"></div>
+      </div>
+    </section>
+
+    <section id="view-mode" class="view">
+      <div class="card">
+        <h2>實體 gNB 替換（Physical gNB replacement）</h2>
+        <p>切換到 <b>physical</b> 後，UERANSIM gNB/UE 會被停止，AMF 的 N2 advertise 位址改為實體 gNB 可達的 IP。</p>
+        <form id="mode-form">
+          <label>gNB 模式
+            <select name="gnb_mode">
+              <option value="simulated">simulated (UERANSIM)</option>
+              <option value="physical">physical (外部 gNB)</option>
+            </select>
+          </label>
+          <fieldset>
+            <legend>實體 gNB 連線參數</legend>
+            <label>N2 (AMF SCTP) 對外 IP<input name="n2_ip" placeholder="e.g. 192.168.10.20" /></label>
+            <label>N2 SCTP Port<input name="n2_port" type="number" value="38412" /></label>
+            <label>N3 (UPF GTP-U) 對外 IP<input name="n3_ip" placeholder="e.g. 192.168.10.20" /></label>
+            <label>TAC<input name="tac" type="number" value="1" /></label>
+            <label>PLMN MCC<input name="mcc" value="001" /></label>
+            <label>PLMN MNC<input name="mnc" value="01" /></label>
+          </fieldset>
+          <button type="submit">套用</button>
+        </form>
+        <pre id="mode-output"></pre>
+      </div>
+    </section>
+
+    <section id="view-lifecycle" class="view">
+      <div class="card">
+        <h2>容器管理</h2>
+        <p>以領域（domain）為單位做 up / down / restart / pull。</p>
+        <div class="domains">
+          <div>
+            <h3>5G Core</h3>
+            <div class="btns" data-domain="core">
+              <button data-action="up">up</button>
+              <button data-action="down">down</button>
+              <button data-action="restart">restart</button>
+              <button data-action="pull">pull</button>
+            </div>
+          </div>
+          <div>
+            <h3>RAN (gNB/UE)</h3>
+            <div class="btns" data-domain="ran">
+              <button data-action="up">up</button>
+              <button data-action="down">down</button>
+              <button data-action="restart">restart</button>
+              <button data-action="pull">pull</button>
+            </div>
+          </div>
+          <div>
+            <h3>Near-RT RIC</h3>
+            <div class="btns" data-domain="nrtric">
+              <button data-action="up">up</button>
+              <button data-action="down">down</button>
+              <button data-action="restart">restart</button>
+              <button data-action="pull">pull</button>
+            </div>
+          </div>
+          <div>
+            <h3>Non-RT RIC / SMO</h3>
+            <div class="btns" data-domain="smo">
+              <button data-action="up">up</button>
+              <button data-action="down">down</button>
+              <button data-action="restart">restart</button>
+              <button data-action="pull">pull</button>
+            </div>
+          </div>
+        </div>
+        <h3>狀態</h3>
+        <button id="refresh-status">刷新</button>
+        <div id="status-output"></div>
+      </div>
+    </section>
+
+    <section id="view-compliance" class="view">
+      <div class="card" style="max-width:1100px;">
+        <h2>TAICS TS-0035 v1.0:2021 §6.1 合規測試</h2>
+        <p>每次執行會產出 <code>evidence/&lt;test_id&gt;/&lt;timestamp&gt;/</code>(含 pcap、tshark 解碼、verdict.json、report.md)。P2/P3 尚未實作,標為 not implemented。</p>
+        <div class="row" style="gap:8px;margin-bottom:10px;align-items:center;">
+          <span id="comp-filter-badge" class="chip" style="background:#1e293b;color:#94a3b8;">env=? · DUT=?</span>
+          <label>Phase filter
+            <select id="comp-phase">
+              <option value="all">all</option>
+              <option value="P1" selected>P1 (觀察類,已實作)</option>
+              <option value="P2">P2 (主動類,待做)</option>
+              <option value="P3">P3 (模糊測試)</option>
+              <option value="NA">NA (不適用)</option>
+            </select>
+          </label>
+          <button id="comp-refresh">刷新</button>
+          <span class="meta">(env / DUT 在「測試環境」分頁變更)</span>
+        </div>
+        <div id="comp-table-wrap"></div>
+      </div>
+    </section>
+
+    <section id="view-captures" class="view">
+      <div class="card">
+        <h2>封包擷取 (tcpdump sidecar)</h2>
+        <p>擷取容器會透過 <code>--net=container:&lt;name&gt;</code> 與目標服務共用 network namespace，寫出的 pcap 存在 <code>oran-lab/pcaps/</code>。Wireshark profile 在 <code>configs/wireshark/</code>，匯入後可正確解析 NGAP / E2AP / F1AP / HTTP/2 SBI。</p>
+        <button id="cap-refresh">刷新清單</button>
+        <div id="cap-active"></div>
+        <h3>歷史 pcap 檔</h3>
+        <div id="cap-files"></div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="cap-dialog">
+    <form id="cap-form" method="dialog">
+      <h3>啟動擷取：<span id="cap-target"></span></h3>
+      <div id="cap-hint" class="hint"></div>
+      <label>預設 BPF filter
+        <select name="preset"></select>
+      </label>
+      <label>自訂 BPF（留白使用上方 preset）
+        <input name="custom" placeholder="e.g. sctp port 38412 or host 172.28.0.10" />
+      </label>
+      <div class="row">
+        <button type="submit" class="primary">啟動</button>
+        <button type="button" id="cap-cancel" class="secondary">取消</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="comp-dialog">
+    <h3>測試結果：<span id="comp-dlg-title"></span></h3>
+    <div id="comp-dlg-status" class="hint" style="margin-bottom:10px;"></div>
+    <div class="row" style="margin-bottom:8px;">
+      <button type="button" id="comp-dlg-evidence" class="secondary">列出 evidence 檔</button>
+      <button type="button" id="comp-dlg-close" class="primary" style="margin-left:auto;">關閉</button>
+    </div>
+    <pre id="comp-dlg-out"></pre>
+  </dialog>
+
+  <dialog id="log-dialog">
+    <h3>容器 log：<span id="log-dlg-title"></span></h3>
+    <div class="row" style="margin-bottom:8px;">
+      <label>tail <input id="log-tail" type="number" value="500" style="width:80px;" /></label>
+      <label>since <input id="log-since" value="10m" style="width:100px;" /></label>
+      <button type="button" id="log-refresh" class="secondary">刷新</button>
+      <button type="button" id="log-close" class="primary" style="margin-left:auto;">關閉</button>
+    </div>
+    <pre id="log-dlg-out" style="max-height:60vh;overflow:auto;"></pre>
+  </dialog>
+
+  <dialog id="shell-dialog" style="width:min(95vw,1100px);">
+    <h3>容器 shell：<span id="shell-dlg-title"></span></h3>
+    <div class="row" style="margin-bottom:6px;">
+      <label>shell
+        <select id="shell-kind">
+          <option value="bash">bash</option>
+          <option value="sh">sh</option>
+          <option value="ash">ash</option>
+        </select>
+      </label>
+      <span id="shell-status" class="meta">disconnected</span>
+      <button type="button" id="shell-reconnect" class="secondary">重新連線</button>
+      <button type="button" id="shell-close" class="primary" style="margin-left:auto;">關閉</button>
+    </div>
+    <div id="shell-terminal" style="height:60vh;width:100%;background:#000;border-radius:6px;padding:4px;"></div>
+  </dialog>
+
+  <dialog id="decode-dialog">
+    <h3>pcap 解碼：<span id="decode-title"></span></h3>
+    <div class="row">
+      <button type="button" data-detail="summary" class="secondary">摘要 (每封包一行)</button>
+      <button type="button" data-detail="phs" class="secondary">協定統計</button>
+      <button type="button" data-detail="full" class="secondary">完整解碼樹</button>
+      <button type="button" id="decode-close" class="primary">關閉</button>
+    </div>
+    <pre id="decode-output"></pre>
+  </dialog>
+
+  <script src="/ui/app.js?v=7"></script>
+</body>
+</html>

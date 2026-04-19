@@ -1,0 +1,9 @@
+{
+  "component": "E2 Termination",
+  "oran_sc_image": "nexus3.o-ran-sc.org:10002/o-ran-sc/ric-plt-e2:stable",
+  "sctp_port": 36422,
+  "rmr_port": 38000,
+  "plmn_list": ["001-01"],
+  "role": "SCTP termination for E2 interface toward O-CU/O-DU",
+  "log_level": "info"
+}

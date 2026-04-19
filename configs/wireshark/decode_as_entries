@@ -1,0 +1,6 @@
+decode_as_entry: tcp.port,7777,(none),http2
+decode_as_entry: sctp.port,38412,(none),ngap
+decode_as_entry: sctp.port,38472,(none),f1ap
+decode_as_entry: sctp.port,38462,(none),e1ap
+decode_as_entry: sctp.port,36421,(none),e2ap
+decode_as_entry: sctp.port,36422,(none),e2ap

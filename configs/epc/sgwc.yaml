@@ -1,0 +1,13 @@
+logger:
+  level: info
+sgwc:
+  gtpc:
+    server:
+      - address: 0.0.0.0
+  pfcp:
+    server:
+      - address: 0.0.0.0
+        advertise: sgwc
+    client:
+      sgwu:
+        - address: sgwu

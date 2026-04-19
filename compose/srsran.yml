@@ -1,0 +1,90 @@
+services:
+  srsenb:
+    image: gradiant/srsran-4g:23_11
+    container_name: srsran-enb
+    command: ["enb"]
+    environment:
+      ZMQ: "true"
+      UE_HOSTNAME: "srsran-ue"
+      MME_HOSTNAME: "epc-mme"
+      GTP_BIND_ADDR: "172.28.0.40"
+      S1C_BIND_ADDR: "172.28.0.40"
+      MME_BIND_ADDR: "172.28.0.40"
+      MCC: "001"
+      MNC: "01"
+      ENB_ID: "0x19B"
+      TAC: "1"
+      N_PRB: "6"
+      TX_GAIN: "80"
+      RX_GAIN: "40"
+    cap_add: [NET_ADMIN]
+    networks:
+      oran-net:
+        ipv4_address: 172.28.0.40
+    stdin_open: true
+    tty: true
+    restart: unless-stopped
+
+  srsenb2:
+    image: gradiant/srsran-4g:23_11
+    container_name: srsran-enb2
+    command: ["enb"]
+    environment:
+      ZMQ: "true"
+      UE_HOSTNAME: "srsran-ue"
+      MME_HOSTNAME: "epc-mme"
+      GTP_BIND_ADDR: "172.28.0.42"
+      S1C_BIND_ADDR: "172.28.0.42"
+      MME_BIND_ADDR: "172.28.0.42"
+      MCC: "001"
+      MNC: "01"
+      ENB_ID: "0x19C"
+      TAC: "1"
+      N_PRB: "6"
+      TX_GAIN: "80"
+      RX_GAIN: "40"
+    cap_add: [NET_ADMIN]
+    networks:
+      oran-net:
+        ipv4_address: 172.28.0.42
+    stdin_open: true
+    tty: true
+    restart: unless-stopped
+
+  srsue:
+    image: gradiant/srsran-4g:23_11
+    container_name: srsran-ue
+    command: ["ue"]
+    environment:
+      ZMQ: "true"
+      ENB_HOSTNAME: "srsran-enb"
+      UE_HOSTNAME: "srsran-ue"
+      GTP_BIND_ADDR: "172.28.0.41"
+      S1C_BIND_ADDR: "172.28.0.41"
+      MME_BIND_ADDR: "172.28.0.41"
+      MCC: "001"
+      MNC: "01"
+      MSISDN: "0000000001"
+      KEY: "465B5CE8B199B49FAA5F0A2EE238A6BC"
+      OP: "E8ED289DEBA952E4283B54E88E6183CA"
+      OP_TYPE: "OPC"
+      APN: "internet"
+      APN_PROTOCOL: "ipv4"
+      SST: "1"
+      SD: "0xffffff"
+      TX_GAIN: "80"
+      RX_GAIN: "40"
+    cap_add: [NET_ADMIN]
+    devices:
+      - /dev/net/tun
+    networks:
+      oran-net:
+        ipv4_address: 172.28.0.41
+    stdin_open: true
+    tty: true
+    restart: unless-stopped
+
+networks:
+  oran-net:
+    name: oran-net
+    external: true

@@ -1,0 +1,12 @@
+logger:
+  level: info
+udr:
+  sbi:
+    server:
+      - address: 0.0.0.0
+        port: 7777
+        advertise: udr
+    client:
+      nrf:
+        - uri: http://nrf:7777
+  db_uri: mongodb://mongo/open5gs

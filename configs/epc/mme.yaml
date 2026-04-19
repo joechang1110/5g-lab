@@ -1,0 +1,35 @@
+logger:
+  level: info
+mme:
+  freeDiameter: /opt/open5gs/etc/freeDiameter/mme.conf
+  s1ap:
+    server:
+      - address: 0.0.0.0
+  gtpc:
+    server:
+      - address: 0.0.0.0
+    client:
+      sgwc:
+        - address: sgwc
+      smf:
+        - address: smf
+  gummei:
+    - plmn_id: { mcc: "001", mnc: "01" }
+      mme_gid: 2
+      mme_code: 1
+  tai:
+    - plmn_id: { mcc: "001", mnc: "01" }
+      tac: 1
+  security:
+    integrity_order: [ EIA2, EIA1, EIA0 ]
+    ciphering_order: [ EEA0, EEA1, EEA2 ]
+  network_name:
+    full: Open5GS-NSA
+  mme_name: mme0
+  time:
+    t3402:
+      value: 720
+    t3412:
+      value: 540
+    t3423:
+      value: 720

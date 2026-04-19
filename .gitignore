@@ -1,0 +1,28 @@
+# --- Python ---
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+
+# --- venvs ---
+backend/.venv/
+.venv/
+venv/
+
+# --- lab runtime output (regenerated per machine) ---
+evidence/
+pcaps/
+state/mode.json
+state/devices.json
+state/*.jsonl
+
+# --- editor / OS ---
+.vscode/
+.idea/
+.DS_Store
+*.swp
+*~
+
+# --- TLS scratch files ---
+configs/*/server.csr
+configs/*/*.srl

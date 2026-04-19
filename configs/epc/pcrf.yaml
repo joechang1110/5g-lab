@@ -1,0 +1,5 @@
+db_uri: mongodb://mongo/open5gs
+logger:
+  level: info
+pcrf:
+  freeDiameter: /opt/open5gs/etc/freeDiameter/pcrf.conf

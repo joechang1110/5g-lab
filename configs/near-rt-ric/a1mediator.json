@@ -1,0 +1,8 @@
+{
+  "component": "A1 Mediator",
+  "oran_sc_image": "nexus3.o-ran-sc.org:10002/o-ran-sc/ric-plt-a1:stable",
+  "listen_port": 10000,
+  "rmr_port": 4562,
+  "role": "receives A1 policies from Non-RT RIC and delivers to xApps",
+  "log_level": "info"
+}

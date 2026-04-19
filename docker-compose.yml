@@ -1,0 +1,11 @@
+include:
+  - path: compose/open5gs.yml
+  - path: compose/ueransim.yml
+  - path: compose/ueransim-2.yml
+  - path: compose/near-rt-ric.yml
+  - path: compose/non-rt-ric.yml
+  - path: compose/smo.yml
+  # NSA stacks kept on disk but excluded from default up. Start manually:
+  #   docker compose -f compose/epc.yml -f compose/srsran.yml up -d
+  # - path: compose/epc.yml
+  # - path: compose/srsran.yml

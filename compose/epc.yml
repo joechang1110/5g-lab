@@ -1,0 +1,67 @@
+services:
+  hss:
+    image: gradiant/open5gs:2.7.5
+    container_name: epc-hss
+    command: open5gs-hssd
+    networks:
+      oran-net:
+        ipv4_address: 172.28.0.23
+    volumes:
+      - ../configs/epc/hss.yaml:/opt/open5gs/etc/open5gs/hss.yaml:ro
+    restart: unless-stopped
+
+  pcrf:
+    image: gradiant/open5gs:2.7.5
+    container_name: epc-pcrf
+    command: open5gs-pcrfd
+    networks:
+      oran-net:
+        ipv4_address: 172.28.0.24
+    volumes:
+      - ../configs/epc/pcrf.yaml:/opt/open5gs/etc/open5gs/pcrf.yaml:ro
+    restart: unless-stopped
+
+  sgwc:
+    image: gradiant/open5gs:2.7.5
+    container_name: epc-sgwc
+    command: open5gs-sgwcd
+    networks:
+      oran-net:
+        ipv4_address: 172.28.0.21
+    volumes:
+      - ../configs/epc/sgwc.yaml:/opt/open5gs/etc/open5gs/sgwc.yaml:ro
+    restart: unless-stopped
+
+  sgwu:
+    image: gradiant/open5gs:2.7.5
+    container_name: epc-sgwu
+    command: open5gs-sgwud
+    user: "0:0"
+    privileged: true
+    cap_add: [NET_ADMIN, SYS_ADMIN]
+    devices:
+      - /dev/net/tun
+    sysctls:
+      net.ipv4.ip_forward: 1
+    networks:
+      oran-net:
+        ipv4_address: 172.28.0.22
+    volumes:
+      - ../configs/epc/sgwu.yaml:/opt/open5gs/etc/open5gs/sgwu.yaml:ro
+    restart: unless-stopped
+
+  mme:
+    image: gradiant/open5gs:2.7.5
+    container_name: epc-mme
+    command: open5gs-mmed
+    networks:
+      oran-net:
+        ipv4_address: 172.28.0.20
+    volumes:
+      - ../configs/epc/mme.yaml:/opt/open5gs/etc/open5gs/mme.yaml:ro
+    restart: unless-stopped
+
+networks:
+  oran-net:
+    name: oran-net
+    external: true

@@ -1,0 +1,12 @@
+{
+  "component": "SMO / M&O",
+  "description": "Service Management and Orchestration (O-RAN SC SMO / ONAP subset)",
+  "o1_netconf_port": 830,
+  "ves_collector_port": 8443,
+  "role": "O1 FCAPS + VES + OOF-style orchestration toward RAN",
+  "oran_sc_images": {
+    "oam": "nexus3.o-ran-sc.org:10004/o-ran-sc/nonrtric-plt-controlpanel:stable",
+    "ves": "nexus3.onap.org:10001/onap/org.onap.dcaegen2.collectors.ves.vescollector:stable"
+  },
+  "log_level": "info"
+}

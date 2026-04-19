@@ -1,0 +1,53 @@
+x-placeholder: &placeholder
+  image: python:3.11-alpine
+  working_dir: /config
+  command: ["python", "-m", "http.server", "8080"]
+  restart: unless-stopped
+
+services:
+  policymgmt:
+    <<: *placeholder
+    container_name: nonrt-policymgmt
+    networks:
+      oran-net:
+        ipv4_address: 172.28.2.10
+    volumes:
+      - ../configs/non-rt-ric/policymgmt.json:/config/index.json:ro
+
+  ics:
+    <<: *placeholder
+    container_name: nonrt-ics
+    networks:
+      oran-net:
+        ipv4_address: 172.28.2.11
+    volumes:
+      - ../configs/non-rt-ric/ics.json:/config/index.json:ro
+
+  rappcat:
+    <<: *placeholder
+    container_name: nonrt-rappcat
+    networks:
+      oran-net:
+        ipv4_address: 172.28.2.12
+    volumes:
+      - ../configs/non-rt-ric/ranpm.json:/config/index.json:ro
+
+  r1:
+    image: python:3.11-alpine
+    container_name: nonrt-r1
+    working_dir: /app
+    command: ["python", "-u", "/app/r1_server.py"]
+    networks:
+      oran-net:
+        ipv4_address: 172.28.2.13
+    volumes:
+      - ../configs/r1/r1_server.py:/app/r1_server.py:ro
+      - ../configs/r1/server.crt:/certs/server.crt:ro
+      - ../configs/r1/server.key:/certs/server.key:ro
+      - ../configs/r1/token-secret:/certs/token-secret:ro
+    restart: unless-stopped
+
+networks:
+  oran-net:
+    name: oran-net
+    external: true

@@ -1,0 +1,10 @@
+{
+  "component": "E2 Manager",
+  "oran_sc_image": "nexus3.o-ran-sc.org:10002/o-ran-sc/ric-plt-e2mgr:stable",
+  "listen_port": 3800,
+  "rmr_port": 4561,
+  "e2term_endpoint": "e2term:38000",
+  "dbaas_endpoint": "dbaas:6379",
+  "role": "manages E2 associations between RIC and gNB/eNB",
+  "log_level": "info"
+}

@@ -1,0 +1,47 @@
+services:
+  oai-enb:
+    image: oaisoftwarealliance/oai-enb:develop
+    container_name: oai-enb
+    privileged: true
+    cap_add: [NET_ADMIN, SYS_NICE, IPC_LOCK, SYS_ADMIN]
+    ulimits:
+      rtprio: 99
+      memlock: -1
+      core: 0
+    networks:
+      oran-net:
+        ipv4_address: 172.28.0.44
+    volumes:
+      - ../configs/oai-lte/enb.conf:/opt/oai-enb/etc/enb.conf:ro
+    command: ["/opt/oai-enb/bin/lte-softmodem",
+              "-O", "/opt/oai-enb/etc/enb.conf",
+              "--rfsim",
+              "--rfsimulator.serveraddr", "server"]
+    restart: unless-stopped
+
+  oai-lte-ue:
+    image: oaisoftwarealliance/oai-lte-ue:develop
+    container_name: oai-lte-ue
+    privileged: true
+    cap_add: [NET_ADMIN, SYS_NICE]
+    devices:
+      - /dev/net/tun
+    networks:
+      oran-net:
+        ipv4_address: 172.28.0.45
+    volumes:
+      - ../configs/oai-lte/ue.conf:/opt/oai-lte-ue/etc/ue.conf:ro
+    command: ["/opt/oai-lte-ue/bin/lte-uesoftmodem",
+              "-O", "/opt/oai-lte-ue/etc/ue.conf",
+              "--rfsim",
+              "--rfsimulator.serveraddr", "172.28.0.44",
+              "-C", "2680000000",
+              "-r", "25",
+              "--ue-rxgain", "125",
+              "--nokrnmod"]
+    restart: unless-stopped
+
+networks:
+  oran-net:
+    name: oran-net
+    external: true

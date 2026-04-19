@@ -1,0 +1,4 @@
+[req]
+distinguished_name=req
+[v3]
+extendedKeyUsage=clientAuth

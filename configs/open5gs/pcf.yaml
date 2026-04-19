@@ -1,0 +1,16 @@
+logger:
+  level: info
+pcf:
+  sbi:
+    server:
+      - address: 0.0.0.0
+        port: 7777
+        advertise: pcf
+    client:
+      nrf:
+        - uri: http://nrf:7777
+  db_uri: mongodb://mongo/open5gs
+  metrics:
+    server:
+      - address: 0.0.0.0
+        port: 9090

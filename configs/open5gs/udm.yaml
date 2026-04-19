@@ -1,0 +1,18 @@
+logger:
+  level: info
+udm:
+  hnet:
+    - id: 1
+      scheme: 1
+      key: /open5gs/install/etc/open5gs/hnet/curve25519-1.key
+    - id: 2
+      scheme: 2
+      key: /open5gs/install/etc/open5gs/hnet/secp256r1-2.key
+  sbi:
+    server:
+      - address: 0.0.0.0
+        port: 7777
+        advertise: udm
+    client:
+      nrf:
+        - uri: http://nrf:7777

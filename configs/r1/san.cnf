@@ -1,0 +1,5 @@
+[req]
+distinguished_name=req
+[v3]
+subjectAltName=DNS:nonrt-r1,IP:172.28.2.13,IP:127.0.0.1
+extendedKeyUsage=serverAuth

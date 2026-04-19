@@ -1,0 +1,7 @@
+{
+  "component": "Routing Manager",
+  "oran_sc_image": "nexus3.o-ran-sc.org:10002/o-ran-sc/ric-plt-rtmgr:stable",
+  "listen_port": 3801,
+  "role": "distributes RMR routes across platform and xApps",
+  "log_level": "info"
+}
